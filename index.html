@@ -13,7 +13,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="image" href="frame-720.webp" fetchpriority="high">
 <style>
   :root{
     --cream:#fbf7f0;
@@ -26,7 +28,7 @@
   html,body{margin:0;padding:0;}
   body{
     background:#240a11;
-    background-image:url("night.webp");
+    background-image:url("night-opt.webp");
     background-size:cover;
     background-position:center;
     background-attachment:fixed;
@@ -66,7 +68,7 @@
     box-shadow:0 18px 60px rgba(0,0,0,.5);
     border:0 solid transparent;
     border-width:52px;
-    border-image:url("frame.webp") 120 stretch;
+    border-image:url("frame-720.webp") 80 stretch;
     background:transparent;
     padding:2px 2px 8px;
   }
@@ -207,7 +209,7 @@
     position:fixed;inset:0;z-index:20;
     display:flex;align-items:center;justify-content:center;
     background:#240a11;
-    background-image:url("night.webp");
+    background-image:url("night-opt.webp");
     background-size:cover;background-position:center;
     transition:opacity .6s ease, visibility .6s ease;
   }
@@ -245,6 +247,9 @@
     .num{font-size:1.35rem;}
     .frame{border-width:42px;}
   }
+  @media (max-width:620px){
+    body,.envelope{background-attachment:scroll;}
+  }
   @media (max-width:430px){
     .frame{border-width:30px;padding:0 0 6px;}
     .card-bg{inset:3px;}
@@ -259,19 +264,19 @@
 
 <div class="envelope" id="envelope">
   <div class="env-card">
-    <img src="wreath.png" alt="">
+    <img src="wreath.webp" width="760" height="507" alt="">
     <p class="monogram">أ &amp; س</p>
     <p class="env-sub">دعوة زفاف</p>
     <button class="open-btn" id="openInvite" type="button">افتح الدعوة</button>
   </div>
 </div>
 
-<audio id="takbeer" src="takbeer.mp3" loop preload="auto" playsinline></audio>
+<audio id="takbeer" src="takbeer.mp3" loop preload="none" playsinline></audio>
 
 <main>
   <div class="frame">
     <div class="card-bg" aria-hidden="true"></div>
-    <img class="wreath" src="wreath.png" alt="">
+    <img class="wreath" src="wreath.webp" width="760" height="507" alt="">
     <p class="bism">بسم الله الرحمن الرحيم</p>
     <p class="verse">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
     <p class="verse-src">سورة الروم، الآية 21</p>
@@ -373,6 +378,10 @@
   }
 
   tryPlay();
+
+  window.addEventListener("load", function(){
+    setTimeout(function(){ try{ audio.preload = "auto"; audio.load(); }catch(e){} }, 1200);
+  });
 
   function firstGesture(){
     if (!started) tryPlay();
