@@ -1,0 +1,15 @@
+/* خطوط محلية مقسّمة على الحروف المستعملة فقط */
+@font-face{
+  font-family:'Amiri';
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  src:url("amiri-400-sub.woff2") format('woff2');
+}
+@font-face{
+  font-family:'Cairo';
+  font-style:normal;
+  font-weight:200 1000;
+  font-display:swap;
+  src:url("cairo-400-sub.woff2") format('woff2');
+}
