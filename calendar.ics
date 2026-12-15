@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Matar Design//Wedding Invite//AR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:wedding-ahmed-sara-20270205@matar-design.github.io
+DTSTAMP:20261215T180000Z
+DTSTART:20270205T173000Z
+DTEND:20270205T213000Z
+SUMMARY:حفل زفاف أحمد وسارة
+LOCATION:قاعة الأفراح، الخرطوم
+DESCRIPTION:نتشرف بحضوركم. الدعوة: https://matar-design.github.io/wedding-invite-demo/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:غداً حفل زفاف أحمد وسارة
+END:VALARM
+END:VEVENT
+END:VCALENDAR
