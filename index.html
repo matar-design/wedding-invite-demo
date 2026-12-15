@@ -78,7 +78,9 @@
     background-size:46% auto;
     background-position:center;
     background-repeat:repeat;
-    opacity:.22;
+    opacity:.85;
+    mix-blend-mode:multiply;
+    background-size:38% auto;
     pointer-events:none;
     border-radius:6px;
   }
@@ -102,9 +104,7 @@
   }
   .reveal{opacity:0;transform:translateY(10px);transition:opacity .7s ease, transform .7s ease;}
   .reveal.in{opacity:1;transform:none;}
-  @media (prefers-reduced-motion: reduce){
-    .reveal{opacity:1;transform:none;transition:none;}
-  }
+  .reveal{transition-duration:.85s;}
   .wreath{
     display:block;
     width:72%;
@@ -228,14 +228,17 @@
   body.card-mode .sound-btn{display:none;}
   body.card-mode .env-card{padding:40px 34px 40px;}
   body.card-mode .monogram{font-size:3.2rem;}
-  @media (prefers-reduced-motion: reduce){
-    #fx{display:none;}
-    .envelope{transition:none;}
-  }
   @media (max-width:380px){
     .names{font-size:1.7rem;}
     .num{font-size:1.35rem;}
     .frame{border-width:42px;}
+  }
+  @media (max-width:430px){
+    .frame{border-width:30px;padding:0 0 6px;}
+    .card-bg{inset:3px;}
+    main{padding-left:6px;padding-right:6px;}
+    .tl-item{font-size:.9rem;gap:8px;}
+    .tl-time{min-width:64px;padding:3px 8px;}
   }
 </style>
 </head>
@@ -412,8 +415,6 @@
 
 <script>
 (function(){
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
   var c = document.getElementById("fx");
   if (!c) return;
   var ctx = c.getContext("2d");
