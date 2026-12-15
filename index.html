@@ -17,10 +17,10 @@
 <style>
   :root{
     --cream:#fbf7f0;
-    --ink:#2b2118;
+    --ink:#fdf6ea;
     --burgundy:#5a1e28;
-    --gold:#b08d3f;
-    --muted:#6b5c4b;
+    --gold:#c9a44e;
+    --muted:#e8d8c0;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
@@ -66,33 +66,38 @@
     box-shadow:0 18px 60px rgba(0,0,0,.5);
     border:0 solid transparent;
     border-width:52px;
-    border-image:url("frame.webp") 120 fill stretch;
+    border-image:url("frame.webp") 120 stretch;
     background:transparent;
     padding:2px 2px 8px;
   }
   .frame{position:relative;}
+  .frame::before{
+    content:"";
+    position:absolute;
+    inset:6px;
+    border-radius:4px;
+    background:linear-gradient(180deg, rgba(26,7,11,.86), rgba(26,7,11,.91));
+  }
   .card-bg{
     position:absolute;
-    inset:8px;
-    background-image:url("arabesque.webp");
-    background-size:46% auto;
+    inset:6px;
+    background-image:url("arabesque-gold.png");
+    background-size:32% auto;
     background-position:center;
     background-repeat:repeat;
-    opacity:.85;
-    mix-blend-mode:multiply;
-    background-size:38% auto;
+    opacity:.34;
     pointer-events:none;
-    border-radius:6px;
+    border-radius:4px;
   }
   .frame > *:not(.card-bg){position:relative;z-index:1;}
   .timeline{margin:6px 0 16px;display:grid;gap:8px;}
   .tl-item{
     display:flex;align-items:center;justify-content:center;gap:10px;
-    font-size:.95rem;color:#4a3626;
+    font-size:.95rem;color:#fdf6ea;
   }
   .tl-time{
-    background:rgba(90,30,40,.08);
-    color:var(--burgundy);
+    background:rgba(201,164,78,.16);
+    color:#e8cf9a;
     font-weight:700;
     border-radius:8px;
     padding:4px 10px;
@@ -118,19 +123,20 @@
     font-family:"Amiri",serif;
     font-size:1.12rem;
     line-height:2;
-    color:#4a3626;
+    color:#fdf6ea;
     margin:0 0 6px;
   }
   .verse-src{font-size:.8rem;color:var(--muted);margin:0 0 18px;}
   .hijri{font-size:.92rem;color:var(--muted);margin:0 0 4px;}
-  .greet{font-size:1.05rem;color:var(--burgundy);font-weight:700;margin:0 0 10px;display:none;}
+  .greet{font-size:1.05rem;color:var(--gold);font-weight:700;margin:0 0 10px;display:none;}
   .kicker{font-size:.95rem;color:var(--muted);margin:0 0 18px;}
   .names{
     font-family:"Amiri",serif;
     font-size:2.1rem;
     line-height:1.5;
     margin:0 0 6px;
-    color:var(--burgundy);
+    color:#fffdf8;
+    text-shadow:0 2px 12px rgba(0,0,0,.6);
   }
   .amp{color:var(--gold);font-size:1.6rem;margin:0 .35rem;}
   .invite-line{font-size:1rem;color:var(--muted);margin:14px 0 22px;line-height:1.9;}
@@ -139,7 +145,7 @@
   .where{font-size:.98rem;color:var(--muted);margin:0 0 24px;}
   .countdown-label{font-size:.9rem;color:var(--muted);margin:0 0 10px;}
   .countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px;}
-  .cell{background:var(--burgundy);color:#fff;border-radius:10px;padding:12px 4px 10px;}
+  .cell{background:rgba(90,30,40,.92);color:#fff;border:1px solid rgba(201,164,78,.45);border-radius:10px;padding:12px 4px 10px;}
   .num{
     display:block;font-size:1.7rem;font-weight:700;
     font-variant-numeric:tabular-nums;line-height:1.1;
@@ -153,18 +159,18 @@
   .btn{
     display:inline-block;
     padding:12px 20px;
-    border:2px solid var(--burgundy);
+    border:2px solid var(--gold);
     border-radius:999px;
-    color:var(--burgundy);
+    color:#f7efe2;
     text-decoration:none;
     font-weight:700;
     font-size:.95rem;
     background:transparent;
   }
   .btn:focus{outline:3px solid var(--gold);outline-offset:3px;}
-  .btn.solid{background:var(--burgundy);color:#fff;border-color:var(--burgundy);}
+  .btn.solid{background:var(--gold);color:#2b2118;border-color:var(--gold);}
   button.btn{font-family:"Cairo",sans-serif;cursor:pointer;}
-  button.btn[aria-pressed="true"]{background:var(--burgundy);color:#fff;}
+  button.btn[aria-pressed="true"]{background:var(--gold);color:#2b2118;}
 
   .sound-btn{
     position:fixed;bottom:74px;left:18px;z-index:6;
@@ -250,11 +256,11 @@
     <img src="wreath.png" alt="">
     <p class="monogram">أ &amp; س</p>
     <p class="env-sub">دعوة زفاف</p>
-    <button class="open-btn" id="openInvite" type="button">افتح الدعوة والتكبيرات</button>
+    <button class="open-btn" id="openInvite" type="button">افتح الدعوة</button>
   </div>
 </div>
 
-<audio id="takbeer" src="takbeer.mp3" loop preload="none"></audio>
+<audio id="takbeer" src="takbeer.mp3" loop preload="auto" playsinline></audio>
 
 <main>
   <div class="frame">
@@ -375,9 +381,9 @@
   }
   if (openBtn && env){
     openBtn.addEventListener("click", function(){
+      playAudio();
       env.classList.add("hidden");
       document.body.classList.remove("locked");
-      playAudio();
       var main = document.querySelector("main");
       if (main) main.setAttribute("tabindex","-1");
       if (main) main.focus();
