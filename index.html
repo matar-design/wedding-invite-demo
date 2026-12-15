@@ -70,6 +70,41 @@
     background:transparent;
     padding:2px 2px 8px;
   }
+  .frame{position:relative;}
+  .card-bg{
+    position:absolute;
+    inset:8px;
+    background-image:url("arabesque.webp");
+    background-size:46% auto;
+    background-position:center;
+    background-repeat:repeat;
+    opacity:.22;
+    pointer-events:none;
+    border-radius:6px;
+  }
+  .frame > *:not(.card-bg){position:relative;z-index:1;}
+  .timeline{margin:6px 0 16px;display:grid;gap:8px;}
+  .tl-item{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:.95rem;color:#4a3626;
+  }
+  .tl-time{
+    background:rgba(90,30,40,.08);
+    color:var(--burgundy);
+    font-weight:700;
+    border-radius:8px;
+    padding:4px 10px;
+    min-width:74px;
+    font-variant-numeric:tabular-nums;
+  }
+  .note{
+    font-size:.88rem;color:var(--muted);margin:0 0 6px;line-height:1.8;
+  }
+  .reveal{opacity:0;transform:translateY(10px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+  }
   .wreath{
     display:block;
     width:72%;
@@ -215,6 +250,7 @@
 
 <main>
   <div class="frame">
+    <div class="card-bg" aria-hidden="true"></div>
     <img class="wreath" src="wreath.png" alt="">
     <p class="bism">بسم الله الرحمن الرحيم</p>
     <p class="verse">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
@@ -226,10 +262,17 @@
 
     <div class="rule"></div>
 
+    <div class="timeline reveal">
+      <div class="tl-item"><span class="tl-time">5:00 م</span><span>عقد القران — مسجد النور</span></div>
+      <div class="tl-item"><span class="tl-time">7:30 م</span><span>الاستقبال — قاعة الأفراح</span></div>
+      <div class="tl-item"><span class="tl-time">9:00 م</span><span>العشاء</span></div>
+    </div>
+
     <p class="when">الجمعة 5 فبراير 2027</p>
     <p class="hijri">الموافق 28 شعبان 1448 هـ</p>
     <p class="when">الساعة 7:30 مساءً</p>
-    <p class="where">قاعة الأفراح، الخرطوم</p>
+    <p class="where">قاعة الأفراح، الخرطوم — أمام حديقة الأطفال</p>
+    <p class="note">الزي الرسمي، ويسعدنا اعتذاركم عن اصطحاب الأطفال</p>
 
     <p class="countdown-label">الوقت المتبقي على الحفل</p>
     <div class="countdown" id="countdown" role="timer" aria-live="off" aria-label="الوقت المتبقي على الحفل">
@@ -331,6 +374,21 @@
       if (main) main.focus();
     });
   }
+
+  var revs = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && revs.length){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold:0.15});
+    revs.forEach(function(el){ io.observe(el); });
+  } else {
+    revs.forEach(function(el){ el.classList.add("in"); });
+  }
+  setTimeout(function(){
+    revs.forEach(function(el){ el.classList.add("in"); });
+  }, 1400);
 
   var guests = {
     "1": "الأستاذ أحمد محمد",
