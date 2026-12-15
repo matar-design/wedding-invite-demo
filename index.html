@@ -81,11 +81,11 @@
   .card-bg{
     position:absolute;
     inset:6px;
-    background-image:url("arabesque-gold.png");
-    background-size:32% auto;
+    background-image:url("arabesque.svg");
+    background-size:72px auto;
     background-position:center;
     background-repeat:repeat;
-    opacity:.34;
+    opacity:.38;
     pointer-events:none;
     border-radius:4px;
   }
@@ -196,6 +196,12 @@
     border-bottom:1px solid rgba(246,236,224,.45);padding-bottom:2px;
   }
   footer .wa:focus{outline:2px solid var(--gold);outline-offset:3px;}
+  footer .motion-toggle{
+    display:block;margin:10px auto 0;background:transparent;border:0;
+    color:#d9c6a8;font-family:"Cairo",sans-serif;font-size:.78rem;
+    text-decoration:underline;cursor:pointer;padding:4px 8px;
+  }
+  footer .motion-toggle:focus{outline:2px solid var(--gold);outline-offset:3px;}
 
   .envelope{
     position:fixed;inset:0;z-index:20;
@@ -309,6 +315,7 @@
   <div>حضوركم يضاعف فرحتنا</div>
   <div class="credit">تصميم: الشيخ مطر</div>
   <a class="wa" href="https://wa.me/201157480142">واتساب: 01157480142</a>
+  <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">إيقاف الحركة</button>
 </footer>
 
 <script>
@@ -347,23 +354,39 @@
   var audio = document.getElementById("takbeer");
   var btn = document.getElementById("sound");
   var playing = false;
+  var started = false;
 
   function setPlaying(on){
     playing = on;
+    if (!btn) return;
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     btn.textContent = on ? "إيقاف التكبيرات" : "تشغيل التكبيرات";
   }
 
-  function playAudio(){
+  function tryPlay(){
     if (!audio) return;
-    audio.play().then(function(){ setPlaying(true); }).catch(function(){
-      btn.textContent = "تعذّر التشغيل، اضغط مرة أخرى";
-    });
+    try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+    var pr = audio.play();
+    if (pr && pr.then){
+      pr.then(function(){ started = true; setPlaying(true); }).catch(function(){});
+    }
   }
+
+  tryPlay();
+
+  function firstGesture(){
+    if (!started) tryPlay();
+    window.removeEventListener("pointerdown", firstGesture, true);
+    window.removeEventListener("touchstart", firstGesture, true);
+    window.removeEventListener("keydown", firstGesture, true);
+  }
+  window.addEventListener("pointerdown", firstGesture, true);
+  window.addEventListener("touchstart", firstGesture, true);
+  window.addEventListener("keydown", firstGesture, true);
 
   if (btn && audio){
     btn.addEventListener("click", function(){
-      if (audio.paused){ playAudio(); } else { audio.pause(); setPlaying(false); }
+      if (audio.paused){ tryPlay(); } else { audio.pause(); setPlaying(false); started = false; }
     });
   }
 
@@ -381,7 +404,7 @@
   }
   if (openBtn && env){
     openBtn.addEventListener("click", function(){
-      playAudio();
+      tryPlay();
       env.classList.add("hidden");
       document.body.classList.remove("locked");
       var main = document.querySelector("main");
@@ -425,7 +448,8 @@
   if (!c) return;
   var ctx = c.getContext("2d");
   var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var stars = [], bursts = [], lastBurst = -2200;
+  var stars = [], bursts = [], lastBurst = -2600;
+  var running = true, rafId = 0, lastFrame = 0;
 
   function resize(){
     W = window.innerWidth; H = window.innerHeight;
@@ -436,34 +460,40 @@
 
   function makeStars(){
     stars = [];
-    var count = Math.round((W * H) / 16000);
+    var mobile = window.innerWidth < 620;
+    var count = Math.round((W * H) / 26000);
+    var cap = mobile ? 42 : 78;
     if (count < 18) count = 18;
-    if (count > 110) count = 110;
+    if (count > cap) count = cap;
     for (var i = 0; i < count; i++){
       stars.push({
         x: Math.random() * W,
         y: Math.random() * H,
         r: Math.random() * 1.6 + 0.6,
-        vy: Math.random() * 0.35 + 0.12,
-        vx: (Math.random() - 0.5) * 0.15,
-        a: Math.random() * 0.55 + 0.35,
-        tw: Math.random() * 0.02 + 0.005,
+        vy: Math.random() * 0.28 + 0.1,
+        vx: (Math.random() - 0.5) * 0.12,
+        a: Math.random() * 0.5 + 0.3,
+        tw: Math.random() * 0.016 + 0.004,
         ph: Math.random() * Math.PI * 2
       });
     }
   }
 
   function burst(x, y){
-    var n = 26;
+    var n = 16;
     var hue = Math.random() < 0.5 ? 45 : 12;
     for (var i = 0; i < n; i++){
       var ang = (Math.PI * 2 * i) / n + Math.random() * 0.2;
-      var sp = Math.random() * 1.9 + 0.9;
+      var sp = Math.random() * 1.6 + 0.8;
       bursts.push({x:x, y:y, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp, life:1, hue:hue});
     }
   }
 
   function frame(t){
+    rafId = 0;
+    if (!running) return;
+    if (t - lastFrame < 24){ rafId = requestAnimationFrame(frame); return; }
+    lastFrame = t;
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < stars.length; i++){
       var s = stars[i];
@@ -475,7 +505,7 @@
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
-    if (t - lastBurst > 2600 && bursts.length < 90){
+    if (t - lastBurst > 3200 && bursts.length < 60){
       lastBurst = t;
       burst(Math.random() * W * 0.8 + W * 0.1, Math.random() * H * 0.45 + H * 0.08);
     }
@@ -490,12 +520,27 @@
       ctx.arc(b.x, b.y, 2.1, 0, Math.PI * 2);
       ctx.fill();
     }
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
   }
 
+  function startFx(){ if (running) return; running = true; lastFrame = 0; rafId = requestAnimationFrame(frame); }
+  function stopFx(){ running = false; if (rafId) cancelAnimationFrame(rafId); rafId = 0; if (ctx) ctx.clearRect(0, 0, W, H); }
+
   window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", function(){
+    if (document.hidden) stopFx(); else startFx();
+  });
+
+  var mt = document.getElementById("motionToggle");
+  if (mt){
+    mt.addEventListener("click", function(){
+      if (running){ stopFx(); mt.textContent = "تشغيل الحركة"; mt.setAttribute("aria-pressed", "true"); }
+      else { startFx(); mt.textContent = "إيقاف الحركة"; mt.setAttribute("aria-pressed", "false"); }
+    });
+  }
+
   resize();
-  requestAnimationFrame(frame);
+  rafId = requestAnimationFrame(frame);
 })();
 </script>
 </body>
