@@ -112,6 +112,9 @@
   .reveal{opacity:0;transform:translateY(10px);transition:opacity .7s ease, transform .7s ease;}
   .reveal.in{opacity:1;transform:none;}
   .reveal{transition-duration:.85s;}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{transform:none;transition:opacity .5s ease;}
+  }
   .wreath{
     display:block;
     width:72%;
@@ -470,8 +473,10 @@
   function makeStars(){
     stars = [];
     var mobile = window.innerWidth < 620;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var count = Math.round((W * H) / 26000);
     var cap = mobile ? 42 : 78;
+    if (calm) cap = 14;
     if (count < 18) count = 18;
     if (count > cap) count = cap;
     for (var i = 0; i < count; i++){
